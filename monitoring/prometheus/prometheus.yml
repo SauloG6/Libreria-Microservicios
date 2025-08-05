@@ -1,0 +1,93 @@
+# Configuración de monitoreo con Prometheus
+global:
+  scrape_interval: 15s # Por defecto, raspar objetivos cada 15 segundos
+  evaluation_interval: 15s # Evaluar reglas cada 15 segundos
+
+# Configuración de Alertmanager
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+# Cargar reglas una vez y evaluarlas periódicamente según el evaluation_interval global
+rule_files:
+  - "alert_rules.yml"
+
+# Una configuración de scrape que contiene exactamente un endpoint para raspar
+scrape_configs:
+  # El trabajo de nombre se añade como una etiqueta `job=<job_name>` a cualquier serie temporal raspada de esta configuración
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Servicios de microservicios
+  - job_name: 'auth-service'
+    static_configs:
+      - targets: ['auth-service:3001']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  - job_name: 'product-service'
+    static_configs:
+      - targets: ['product-service:3002']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  - job_name: 'invoice-service'
+    static_configs:
+      - targets: ['invoice-service:3003']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  - job_name: 'chat-service'
+    static_configs:
+      - targets: ['chat-service:3004']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # Frontend Next.js
+  - job_name: 'frontend'
+    static_configs:
+      - targets: ['frontend:3000']
+    metrics_path: '/api/metrics'
+    scrape_interval: 60s
+
+  # Bases de datos SQL Server
+  - job_name: 'sqlserver-auth'
+    static_configs:
+      - targets: ['sqlserver-auth:1433']
+    scrape_interval: 60s
+
+  - job_name: 'sqlserver-product'
+    static_configs:
+      - targets: ['sqlserver-product:1433']
+    scrape_interval: 60s
+
+  - job_name: 'sqlserver-invoice'
+    static_configs:
+      - targets: ['sqlserver-invoice:1433']
+    scrape_interval: 60s
+
+  - job_name: 'sqlserver-chat'
+    static_configs:
+      - targets: ['sqlserver-chat:1433']
+    scrape_interval: 60s
+
+  # Redis
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']
+    scrape_interval: 30s
+
+  # Node Exporter para métricas del sistema
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    scrape_interval: 30s
+
+  # Cadvisor para métricas de contenedores
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+    scrape_interval: 30s

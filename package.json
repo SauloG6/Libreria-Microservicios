@@ -1,0 +1,74 @@
+{
+  "name": "libreria-microservicios",
+  "version": "1.0.0",
+  "description": "Sistema de gestión de librería basado en arquitectura de microservicios con roles ADMIN y CLIENTE",
+  "scripts": {
+    "install:all": "npm install && npm run install:frontend && npm run install:services",
+    "install:frontend": "cd frontend && npm install",
+    "install:services": "cd services/auth-service && npm install && cd ../product-service && npm install && cd ../invoice-service && npm install && cd ../chat-service && npm install",
+    
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:auth\" \"npm run dev:products\" \"npm run dev:invoices\" \"npm run dev:chat\"",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:auth": "cd services/auth-service && npm run start:dev",
+    "dev:products": "cd services/product-service && npm run start:dev",
+    "dev:invoices": "cd services/invoice-service && npm run start:dev",
+    "dev:chat": "cd services/chat-service && npm run start:dev",
+    
+    "build": "npm run build:frontend && npm run build:services",
+    "build:frontend": "cd frontend && npm run build",
+    "build:services": "cd services/auth-service && npm run build && cd ../product-service && npm run build && cd ../invoice-service && npm run build && cd ../chat-service && npm run build",
+    
+    "start": "concurrently \"npm run start:frontend\" \"npm run start:auth\" \"npm run start:products\" \"npm run start:invoices\" \"npm run start:chat\"",
+    "start:frontend": "cd frontend && npm run start",
+    "start:auth": "cd services/auth-service && npm run start:prod",
+    "start:products": "cd services/product-service && npm run start:prod",
+    "start:invoices": "cd services/invoice-service && npm run start:prod",
+    "start:chat": "cd services/chat-service && npm run start:prod",
+    
+    "test": "npm run test:auth && npm run test:products && npm run test:invoices && npm run test:chat",
+    "test:auth": "cd services/auth-service && npm run test",
+    "test:products": "cd services/product-service && npm run test",
+    "test:invoices": "cd services/invoice-service && npm run test",
+    "test:chat": "cd services/chat-service && npm run test",
+    
+    "lint": "npm run lint:frontend && npm run lint:services",
+    "lint:frontend": "cd frontend && npm run lint",
+    "lint:services": "cd services/auth-service && npm run lint && cd ../product-service && npm run lint && cd ../invoice-service && npm run lint && cd ../chat-service && npm run lint",
+    
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "docker:clean": "docker-compose down -v --rmi all --remove-orphans",
+    
+    "docker:prod:build": "docker-compose -f docker-compose.prod.yml build",
+    "docker:prod:up": "docker-compose -f docker-compose.prod.yml up -d",
+    "docker:prod:down": "docker-compose -f docker-compose.prod.yml down"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SauloG6/Libreria-Microservicios.git"
+  },
+  "keywords": [
+    "microservices",
+    "nestjs",
+    "nextjs",
+    "typescript",
+    "docker",
+    "sqlserver",
+    "roles",
+    "admin",
+    "cliente",
+    "chat",
+    "websocket"
+  ],
+  "author": "SauloG6",
+  "license": "MIT"
+}

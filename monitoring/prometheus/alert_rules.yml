@@ -1,0 +1,124 @@
+groups:
+- name: microservices_alerts
+  rules:
+  # Alerta cuando un servicio está inactivo
+  - alert: ServiceDown
+    expr: up == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Servicio {{ $labels.job }} está inactivo"
+      description: "El servicio {{ $labels.job }} en {{ $labels.instance }} ha estado inactivo por más de 1 minuto."
+
+  # Alerta de alta latencia de respuesta
+  - alert: HighResponseTime
+    expr: http_request_duration_seconds{quantile="0.95"} > 1
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Alta latencia en {{ $labels.job }}"
+      description: "El percentil 95 de tiempo de respuesta para {{ $labels.job }} es {{ $value }}s"
+
+  # Alerta de alta tasa de errores
+  - alert: HighErrorRate
+    expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.1
+    for: 2m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Alta tasa de errores en {{ $labels.job }}"
+      description: "La tasa de errores 5xx para {{ $labels.job }} es {{ $value }} por segundo"
+
+  # Alerta de alto uso de CPU
+  - alert: HighCPUUsage
+    expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Alto uso de CPU en {{ $labels.instance }}"
+      description: "El uso de CPU en {{ $labels.instance }} es {{ $value }}%"
+
+  # Alerta de alto uso de memoria
+  - alert: HighMemoryUsage
+    expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+    for: 5m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Alto uso de memoria en {{ $labels.instance }}"
+      description: "El uso de memoria en {{ $labels.instance }} es {{ $value }}%"
+
+  # Alerta de poco espacio en disco
+  - alert: LowDiskSpace
+    expr: (1 - (node_filesystem_avail_bytes / node_filesystem_size_bytes)) * 100 > 85
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Poco espacio en disco en {{ $labels.instance }}"
+      description: "El uso del disco en {{ $labels.instance }} es {{ $value }}%"
+
+  # Alerta de base de datos desconectada
+  - alert: DatabaseDown
+    expr: up{job=~"sqlserver-.*"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Base de datos {{ $labels.job }} inactiva"
+      description: "La base de datos {{ $labels.job }} está inactiva desde hace {{ $value }} minutos"
+
+  # Alerta de Redis inactivo
+  - alert: RedisDown
+    expr: up{job="redis"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Redis está inactivo"
+      description: "Redis ha estado inactivo por más de 1 minuto"
+
+  # Alerta de muchas conexiones activas
+  - alert: TooManyConnections
+    expr: node_netstat_Tcp_CurrEstab > 1000
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Muchas conexiones TCP en {{ $labels.instance }}"
+      description: "{{ $labels.instance }} tiene {{ $value }} conexiones TCP establecidas"
+
+- name: business_alerts
+  rules:
+  # Alerta de muchas facturas pendientes
+  - alert: TooManyPendingInvoices
+    expr: increase(invoices_total{status="pending"}[1h]) > 50
+    for: 10m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Muchas facturas pendientes"
+      description: "Se han creado {{ $value }} facturas pendientes en la última hora"
+
+  # Alerta de fallos en el registro de usuarios
+  - alert: UserRegistrationFailures
+    expr: rate(user_registrations_failed_total[5m]) > 0.1
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Fallos en registro de usuarios"
+      description: "La tasa de fallos en registro es {{ $value }} por segundo"
+
+  # Alerta de productos sin stock
+  - alert: ProductsOutOfStock
+    expr: products_out_of_stock_total > 10
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Productos sin stock"
+      description: "Hay {{ $value }} productos sin stock"
